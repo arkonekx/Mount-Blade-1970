@@ -15,7 +15,7 @@ Tonacja: d-moll, 96 BPM, takt 4/4 — tempo marszu piechoty (~120 kroków/min).
 
 import numpy as np
 
-from dsp import SR, env, fade, highpass, layer, loopify, lowpass, save_ogg, sweep, white
+from dsp import SR, env, fade, highpass, layer, loopify, lowpass, save_wav, sweep, white
 
 BPM = 96.0
 BEAT = 60.0 / BPM
@@ -124,10 +124,13 @@ def build_layers():
 
 
 def build():
+    """Muzyka w WAV, nie OGG: bez zaimportowanych zasobów Godot nie potrafi
+    wczytać Vorbisa w locie, a WAV czytamy własnym parserem. 22 kHz mono
+    16 bit to ~44 kB na sekundę — 29 s marszu waży 1,3 MB, akceptowalne."""
     base, tension = build_layers()
     return [
-        save_ogg("music/march_base.ogg", base, peak_db=-3.0),
-        save_ogg("music/march_tension.ogg", tension, peak_db=-6.0),
+        save_wav("music/march_base.wav", base, peak_db=-3.0),
+        save_wav("music/march_tension.wav", tension, peak_db=-6.0),
     ]
 
 

@@ -209,7 +209,8 @@ podglądy tekstur i makiety: `tools/art/preview_textures.py`.
 Gra ma dźwięk od etapu 10: 38 plików w `assets/audio/`, wszystkie
 **generowane z kodu** (`tools/audio/*.py`) — bez próbek z zewnątrz i bez
 problemów z licencjami. Odsłuch i opis: [docs/dzwiek.md](docs/dzwiek.md)
-oraz strona z odtwarzaczami [`docs/dzwiek.html`](docs/dzwiek.html).
+oraz strona z odtwarzaczami
+[`docs/dzwiek/index.html`](docs/dzwiek/index.html) (podstrony po ~600 kB).
 
 * **Broń** — 4 rodzaje × 2 strony (USA ostrzej, ZSRR niżej), budowane
   warstwowo: tąpnięcie + szum prochu + klik mechaniki + ogon odbicia.

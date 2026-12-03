@@ -6,9 +6,24 @@ ogon, długość) można zmienić jedną liczbą i przegenerować komplet.
 
 ## Odsłuchiwanie
 
-Otwórz **[`docs/dzwiek.html`](dzwiek.html)** — strona z odtwarzaczami
-wszystkich 38 plików. Pliki są wgrane w HTML, więc działają od razu po
-kliknięciu „Raw” czy „Download” na GitHubie; nie trzeba niczego instalować.
+Otwórz **[`docs/dzwiek/index.html`](dzwiek/index.html)** — spis kategorii,
+z którego wchodzi się w osobne, lekkie podstrony:
+
+| Strona | Pliki | Rozmiar |
+|---|---|---|
+| [`bron.html`](dzwiek/bron.html) | 8 (4 bronie × 2 strony) | 620 kB |
+| [`efekty.html`](dzwiek/efekty.html) | 9 | 575 kB |
+| [`silniki.html`](dzwiek/silniki.html) | 7 | 598 kB |
+| [`otoczenie.html`](dzwiek/otoczenie.html) | 5 pętli | 6 kB* |
+| [`interfejs.html`](dzwiek/interfejs.html) | 7 | 517 kB |
+| [`muzyka.html`](dzwiek/muzyka.html) | 2 | 4 kB* |
+
+\* Otoczenie i muzyka to duże pętle, więc ich odtwarzacze korzystają z plików
+w repo (Raw URL), zamiast wgrywać je w HTML. Dzięki temu żadna strona nie
+przekracza ~620 kB i otwiera się od razu.
+
+**Dlaczego nie jeden plik:** pierwsza wersja miała wszystkie 38 plików wgranych
+w jeden HTML — 4,8 MB, którego przeglądarka nie chciała otworzyć.
 
 ## Jak to jest zrobione
 
@@ -18,7 +33,7 @@ kliknięciu „Raw” czy „Download” na GitHubie; nie trzeba niczego instalo
 | `assets/audio/engines/` | bieg jałowy i jazda (gąsienice i koła), klakot, zmiana biegu, hamowanie | `tools/audio/gen_engines.py` |
 | `assets/audio/ambient/` | las, pole, miasto, deszcz, noc (pętle 8 s) | `tools/audio/gen_ambient.py` |
 | `assets/audio/ui/` | klik, wybór, błąd, marsz, wejście w bitwę, zwycięstwo, porażka | `tools/audio/gen_ambient.py` |
-| `assets/audio/music/` | marsz wojskowy w dwóch warstwach (OGG) | `tools/audio/gen_music.py` |
+| `assets/audio/music/` | marsz wojskowy w dwóch warstwach (WAV, pętla 29 s) | `tools/audio/gen_music.py` |
 
 Wspólny warsztat DSP (`tools/audio/dsp.py`) daje wszystkim plikom ten sam
 charakter: szum różowy i brunatny, pogłos splotowy, miękka saturacja i
@@ -26,8 +41,12 @@ normalizacja. Bez tego każdy generator brzmiałby jak z innej gry.
 
 ## Decyzje, które to ukształtowały
 
-- **Format:** efekty WAV 22 050 Hz mono (bezstratne, krótkie), muzyka OGG Vorbis
-  (mniejsza). Godot czyta oba natywnie.
+- **Format: wszystko WAV 22 050 Hz mono.** Muzyka miała być w OGG Vorbis
+  (mniejsza), ale okazało się, że **bez zaimportowanych zasobów Godot nie
+  potrafi wczytać Vorbisa w locie** — w trybie headless `ResourceLoader.exists`
+  zwraca `false`, a próba czytania OGG jako RIFF daje cichy `null`. Muzyka
+  grała w pliku i milczała w grze. WAV czytamy własnym parserem i działa
+  wszędzie, także bez importu.
 - **Broń warstwowo:** tąpnięcie + szum prochu + klik mechaniki + ogon odbicia.
   Dzięki temu strzał ma głębię, a nie jest jednym „pstryknięciem”.
 - **Strony brzmią inaczej:** USA — wyżej, ostrzej, jaśniejsza góra;
@@ -50,7 +69,7 @@ normalizacja. Bez tego każdy generator brzmiałby jak z innej gry.
 python3 -m pip install --break-system-packages numpy scipy soundfile
 cd tools/audio
 python3 gen_weapons.py && python3 gen_engines.py && python3 gen_ambient.py && python3 gen_music.py
-cd ../.. && python3 tools/audio/make_player.py   # odświeża docs/dzwiek.html
+cd ../.. && python3 tools/audio/make_player.py   # odświeża docs/dzwiek/
 ```
 
 Po regeneracji uruchom `./run_tests.sh` — `test_audio` sprawdza, że każdy plik
@@ -61,6 +80,8 @@ zdarzenia dźwiękowe.
 
 - Silniki są generowane, nie nagrane — przy dłuższym słuchaniu słychać, że to
   synteza. Realistyczne próbki wymagałyby nagrań z zewnątrz.
-- Muzyka to 12 taktów zapętlone; przy dłuższej sesji pętla jest słyszalna.
+- Muzyka to 12 taktów (29 s) zapętlone; przy dłuższej sesji pętla jest słyszalna.
+- Muzyka waży 1,3 MB na warstwę, bo WAV. Gdyby projekt doczekał się importu
+  zasobów (`.godot/imported/`), można wrócić do OGG i zbić to dziesięciokrotnie.
 - Deszcz i noc mają pliki, ale bitwa wybiera tylko jeden ambient na start —
   warstwy pogodowe czekają na system pogody.

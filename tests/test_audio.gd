@@ -44,7 +44,7 @@ func _test_files_exist() -> void:
 		"engines": [REQUIRED_ENGINES, ".wav"],
 		"ambient": [REQUIRED_AMBIENT, ".wav"],
 		"ui": [REQUIRED_UI, ".wav"],
-		"music": [REQUIRED_MUSIC, ".ogg"],
+		"music": [REQUIRED_MUSIC, ".wav"],
 	}
 	for folder in sets:
 		var keys: Array = sets[folder][0]
@@ -61,10 +61,10 @@ func _test_files_exist() -> void:
 func _test_wav_parse() -> void:
 	var loader := Audio.new()
 	var checked := 0
-	for folder in ["weapons", "engines", "ambient", "ui"]:
+	for folder in ["weapons", "engines", "ambient", "ui", "music"]:
 		var keys: Array = {
 			"weapons": REQUIRED_WEAPONS, "engines": REQUIRED_ENGINES,
-			"ambient": REQUIRED_AMBIENT, "ui": REQUIRED_UI,
+			"ambient": REQUIRED_AMBIENT, "ui": REQUIRED_UI, "music": REQUIRED_MUSIC,
 		}[folder]
 		for key in keys:
 			var s: AudioStreamWAV = loader.stream("%s/%s.wav" % [folder, str(key)])
@@ -84,18 +84,19 @@ func _test_wav_parse() -> void:
 				peak = maxi(peak, absi(s.data.decode_s16(i)))
 			_check(peak > 300, "%s/%s.wav jest ciszą (szczyt %d)" % [folder, str(key), peak])
 	_check(checked == REQUIRED_WEAPONS.size() + REQUIRED_ENGINES.size()
-		+ REQUIRED_AMBIENT.size() + REQUIRED_UI.size(),
+		+ REQUIRED_AMBIENT.size() + REQUIRED_UI.size() + REQUIRED_MUSIC.size(),
 		"Wczytano %d plików WAV, a powinno być wszystkie" % checked)
 
 
+## Muzyka jest w WAV (nie OGG), bo bez zaimportowanych zasobów Godot nie
+## wczytuje Vorbisa w locie — a wtedy w grze zapadała cisza.
 func _test_music() -> void:
 	for key in REQUIRED_MUSIC:
-		var path := "res://assets/audio/music/%s.ogg" % str(key)
+		var path := "res://assets/audio/music/%s.wav" % str(key)
 		var bytes := FileAccess.get_file_as_bytes(path)
-		# nagłówek OggS na początku pliku
-		_check(bytes.size() > 4 and bytes.slice(0, 4).get_string_from_ascii() == "OggS",
-			"%s nie jest plikiem OGG Vorbis" % path)
-		_check(bytes.size() > 20_000, "Muzyka %s jest za krótka (%d B)" % [path, bytes.size()])
+		_check(bytes.size() > 400_000, "Muzyka %s jest za krótka (%d B)" % [path, bytes.size()])
+		_check(bytes.size() > 12 and bytes.slice(0, 4).get_string_from_ascii() == "RIFF",
+			"%s nie jest plikiem RIFF/WAV" % path)
 
 
 ## Symulacja musi wystawiać zdarzenia dla dźwięku — bez tego widok nie ma

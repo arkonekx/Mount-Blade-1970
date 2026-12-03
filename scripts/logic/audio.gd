@@ -72,7 +72,10 @@ func stream(path: String) -> AudioStream:
 	var loaded: AudioStream = null
 	if ResourceLoader.exists(full):
 		loaded = load(full) as AudioStream
-	elif FileAccess.file_exists(full):
+	elif FileAccess.file_exists(full) and full.ends_with(".wav"):
+		# Tylko WAV ma własny parser. OGG bez importu nie da się wczytać
+		# w locie — próba parsowania go jako RIFF dawała cichy null i muzyka
+		# nie grała, mimo że plik leżał w repo.
 		loaded = _load_raw(full)
 	_streams[path] = loaded
 	return loaded
@@ -181,7 +184,7 @@ func play_engine(kind: String) -> void:
 # --- muzyka i otoczenie ---
 
 func play_music(track: String = "march_base") -> void:
-	var s := stream("music/%s.ogg" % track)
+	var s := stream("music/%s.wav" % track)
 	if s == null:
 		return
 	_music_player.stream = s
@@ -197,7 +200,7 @@ func stop_music() -> void:
 ## Warstwa napięcia — wchodzi płynnie, gdy na mapie jest wróg blisko.
 func set_tension(level: float) -> void:
 	if _tension_player.stream == null:
-		_tension_player.stream = stream("music/march_tension.ogg")
+		_tension_player.stream = stream("music/march_tension.wav")
 		if _tension_player.stream == null:
 			return
 		_tension_player.play()

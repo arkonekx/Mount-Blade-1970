@@ -148,7 +148,7 @@ pozostaje nietknięta i nie jest częścią tego repozytorium.
       Loader `scripts/logic/audio.gd` jako autoload, własny parser WAV
       (Godot nie importuje plików w trybie headless), kolejka zdarzeń
       dźwiękowych w symulacji, głośność `M`/`+`/`−` w `user://ustawienia.cfg`.
-      Odsłuch: [`docs/dzwiek.html`](docs/dzwiek.html), opis:
+      Odsłuch: [`docs/dzwiek/index.html`](docs/dzwiek/index.html), opis:
       [`docs/dzwiek.md`](docs/dzwiek.md). Test: `tests/test_audio.gd`.
 - [ ] modele siatkowe pojazdów (dziś kanciaste bryły)
 
