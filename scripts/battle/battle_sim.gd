@@ -144,6 +144,11 @@ var player_retreated: bool = false
 var cmd_lost_friend: bool = false
 var cmd_lost_enemy: bool = false
 var last_message: String = ""
+
+## Zdarzenia do odtworzenia dźwiękiem: `{kind, weapon, side, armored, big}`.
+## Widok opróżnia kolejkę raz na klatkę (`consume_events`). Symulacja nie zna
+## audio — emituje fakty, a dźwięk wybiera widok.
+var events: Array = []
 var terrain: String = "plains"
 var night: bool = false
 var enemy_info: Dictionary = {}
@@ -217,6 +222,19 @@ func _spread(index: int, total: int) -> float:
 		return (SPREAD_MIN + SPREAD_MAX) * 0.5
 	var step: float = (SPREAD_MAX - SPREAD_MIN) / float(total - 1)
 	return SPREAD_MIN + step * float(index) + rng.float_range(-8.0, 8.0)
+
+
+## Dodaje zdarzenie do kolejki (limit, żeby nie rosła bez końca).
+func _push_event(event: Dictionary) -> void:
+	if events.size() < 64:
+		events.append(event)
+
+
+## Oddaje zebrane zdarzenia i czyści kolejkę — woła to widok raz na klatkę.
+func consume_events() -> Array:
+	var out := events
+	events = []
+	return out
 
 
 func _max_hp(cls: String) -> float:
@@ -465,6 +483,13 @@ func _advance(unit: Dictionary, target: Dictionary, dt: float) -> void:
 func _fire(shooter: Dictionary, target: Dictionary, quiet: bool = false) -> bool:
 	var weapon: Dictionary = _best_weapon(shooter, target)
 	if weapon.is_empty():
+		# Rozróżnij „przeładowuje się” od „nie ma czym strzelać”: bez tego
+		# gracz z pustymi magazynkami słyszałby tylko ciszę zamiast kliknięcia.
+		if _best_weapon(shooter, target, true).is_empty() and _can_engage(shooter, target, true):
+			_push_event({"kind": "dry_fire"})
+			if not quiet:
+				last_message = "Koniec amunicji."
+			return false
 		if not quiet:
 			if _can_engage(shooter, target):
 				last_message = "Bronie się przeładowują."
@@ -477,14 +502,19 @@ func _fire(shooter: Dictionary, target: Dictionary, quiet: bool = false) -> bool
 		return false
 	# Amunicja: pusty magazynek przeładowujemy, a bez zapasu broń milczy.
 	if not _consume_round(shooter, str(weapon["id"])):
+		_push_event({"kind": "dry_fire"})
 		if not quiet:
 			last_message = "Koniec amunicji (%s)." % str(weapon["name"])
 		return false
 	shooter["weapon"] = str(weapon["id"])
 	shooter["ready_at"] = time + float(weapon["reload"]) * _reload_mult(bool(shooter["side"]))
+	_push_event({"kind": "shot", "weapon": str(weapon["id"]),
+		"side": "us" if bool(shooter["side"]) else "su"})
 	if _fire_roll(shooter, target, weapon):
 		var dmg: float = _damage_of(weapon, target)
 		var killed: bool = _damage(target, dmg)
+		_push_event({"kind": "hit", "armored": UnitsData.is_vehicle(str(target["cls"])),
+			"killed": killed, "big": killed and str(target["cls"]) == UnitsData.CLS_ARMOR})
 		if not quiet:
 			if killed:
 				last_message = "%s trafiony (%s)." % [str(target["name"]), str(weapon["name"])]
@@ -498,7 +528,9 @@ func _fire(shooter: Dictionary, target: Dictionary, quiet: bool = false) -> bool
 
 
 ## Najlepsza gotowa broń zdolna razić cel (acc × 3 przy zgodnej kontrze).
-func _best_weapon(unit: Dictionary, target: Dictionary) -> Dictionary:
+## Najlepsza broń do celu. `ignore_ammo` służy tylko do rozpoznania sytuacji
+## „wszystko puste” — wtedy zwraca broń mimo braku naboi.
+func _best_weapon(unit: Dictionary, target: Dictionary, ignore_ammo: bool = false) -> Dictionary:
 	var cls: String = str(target["cls"])
 	var dist: float = _distance(unit, target)
 	var best: Dictionary = {}
@@ -506,7 +538,7 @@ func _best_weapon(unit: Dictionary, target: Dictionary) -> Dictionary:
 	for weapon in _weapons_for(str(unit["def_id"]), str(unit["cls"])):
 		if float(unit["ready_at"]) > time:
 			continue  # broń jeszcze się przeładowuje
-		if _ammo_left(unit, str(weapon["id"])) <= 0:
+		if not ignore_ammo and _ammo_left(unit, str(weapon["id"])) <= 0:
 			continue  # ani naboju w magazynku, ani w zapasie
 		var targets: Array = weapon["targets"]
 		if not targets.has(cls):
@@ -523,13 +555,13 @@ func _best_weapon(unit: Dictionary, target: Dictionary) -> Dictionary:
 
 
 ## Czy jednostka ma w ogóle czym razić ten cel (niezależnie od przeładowania).
-func _can_engage(unit: Dictionary, target: Dictionary) -> bool:
+func _can_engage(unit: Dictionary, target: Dictionary, ignore_ammo: bool = false) -> bool:
 	var cls: String = str(target["cls"])
 	var dist: float = _distance(unit, target)
 	for weapon in _weapons_for(str(unit["def_id"]), str(unit["cls"])):
 		if not (weapon["targets"] as Array).has(cls):
 			continue
-		if float(weapon["range"]) >= dist and _ammo_left(unit, str(weapon["id"])) > 0:
+		if float(weapon["range"]) >= dist and (ignore_ammo or _ammo_left(unit, str(weapon["id"])) > 0):
 			return true
 	return false
 
@@ -579,6 +611,7 @@ func _consume_round(unit: Dictionary, weapon_id: String) -> bool:
 		var take: int = mini(size, int(entry["reserve"]))
 		entry["loaded"] = take
 		entry["reserve"] = int(entry["reserve"]) - take
+		_push_event({"kind": "reload", "heavy": size <= 12})
 	entry["loaded"] = int(entry["loaded"]) - 1
 	mag[weapon_id] = entry
 	unit["mag"] = mag
@@ -680,6 +713,7 @@ func _check_mines() -> void:
 			continue
 		_kill(hit)
 		mines.remove_at(i)
+		_push_event({"kind": "explosion", "big": true})
 		last_message = "Mina! %s zniszczony." % str(hit["name"])
 		if inside >= 0 and is_same(hit, units[inside]):
 			_kill(_player_unit())

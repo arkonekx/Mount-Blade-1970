@@ -13,6 +13,10 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 window/size/viewport_width=1280
 window/size/viewport_height=720
 
+[autoload]
+
+Audio="*res://scripts/logic/audio.gd"
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"

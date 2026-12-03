@@ -61,6 +61,8 @@ W edytorze Godota: otwórz `project.godot` i uruchom projekt (F5).
 | R | odwrót (działa na zachodnim skraju pola, x < 40 m) |
 | Esc | pauza (i zwolnienie kursora) |
 | Enter | powrót do kampanii (liczony jako odwrót) |
+| M | wyciszenie dźwięku (działa w każdej scenie) |
+| + / − | głośność (zapisuje się w `user://ustawienia.cfg`) |
 
 ## Zasady kampanii
 
@@ -202,6 +204,26 @@ Bryły, rozmiary, pozycje, barwy i tekstury są 1:1 z gry; oświetlenie i rzut t
 przybliżenie (szczegóły w `tools/godot/README.md`). To samo narzędzie daje
 podglądy tekstur i makiety: `tools/art/preview_textures.py`.
 
+## Dźwięk
+
+Gra ma dźwięk od etapu 10: 38 plików w `assets/audio/`, wszystkie
+**generowane z kodu** (`tools/audio/*.py`) — bez próbek z zewnątrz i bez
+problemów z licencjami. Odsłuch i opis: [docs/dzwiek.md](docs/dzwiek.md)
+oraz strona z odtwarzaczami [`docs/dzwiek.html`](docs/dzwiek.html).
+
+* **Broń** — 4 rodzaje × 2 strony (USA ostrzej, ZSRR niżej), budowane
+  warstwowo: tąpnięcie + szum prochu + klik mechaniki + ogon odbicia.
+  Do tego przeładowania, pusty magazynek, trafienia i wybuchy.
+* **Silniki** — bieg jałowy i jazda (osobno gąsienice i koła), klakot
+  gąsienic, zmiana biegu, hamowanie.
+* **Otoczenie** — las, pole, miasto, deszcz, noc; wybór zależy od terenu
+  i pory dnia.
+* **Muzyka** — marsz wojskowy tylko na mapie kampanii, w dwóch warstwach:
+  warstwa napięcia wchodzi, gdy widoczny wróg jest bliżej niż 8 pól.
+  W bitwie muzyki nie ma — zostaje czysty huk.
+* **Sterowanie głośnością** — `M` wycisza, `+`/`−` zmieniają poziom,
+  wartość pamięta się w `user://ustawienia.cfg`.
+
 ## Testy
 
 ```bash
@@ -209,10 +231,10 @@ chmod +x run_tests.sh
 GODOT=/ścieżka/do/godot ./run_tests.sh
 ```
 
-Skrypt uruchamia siedem testów (`tests/test_map.gd`, `tests/test_campaign.gd`,
+Skrypt uruchamia osiem testów (`tests/test_map.gd`, `tests/test_campaign.gd`,
 `tests/test_battle.gd`, `tests/test_save.gd`, `tests/test_playthrough.gd`,
-`tests/test_textures.gd`, `tests/test_views.gd`) i obie sceny, a na końcu
-wypisuje `RESULT: PASS` albo `RESULT: FAIL`.
+`tests/test_textures.gd`, `tests/test_audio.gd`, `tests/test_views.gd`)
+i obie sceny, a na końcu wypisuje `RESULT: PASS` albo `RESULT: FAIL`.
 
 * `test_map` — determinizm generatora i zgodność z `tests/ref_map.json`.
 * `test_campaign` — ekonomia, marsz, zwiad, przeprawy, rozliczenie bitwy, zwycięstwo.
@@ -271,7 +293,8 @@ tests/test_views.gd        składanie scen: sylwetki jednostek i etykiety HUD
 
 * Modeli pojazdów (siatki z gąsienicami, kołami i lufą) — dziś sylwetki składają
   się z brył z teksturami AI, więc są kanciaste.
-* Ikon samego HUD (pasek stanu, wskaźnik broni) — na razie tylko tekst.
-* Dźwięku (do przeniesienia z wersji TypeScript projektu).
 * Eksportu web (wymaga szablonów eksportu Godota 4.7).
+* Nagranych dźwięków — całe audio jest syntezowane proceduralnie
+  (`tools/audio/`), więc brzmi trochę elektronicznie. Podgląd i odsłuch:
+  [docs/dzwiek.md](docs/dzwiek.md).
 * Strojenia balansu — wartości startowe nie były jeszcze grane „na żywo”.

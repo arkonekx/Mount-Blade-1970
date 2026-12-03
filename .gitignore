@@ -22,3 +22,6 @@ __pycache__/
 # Rozpakowana binarka Godota (w repo trzymamy tylko .gz)
 tools/godot/bin/Godot_v*
 !tools/godot/bin/*.gz
+
+# Katalog roboczy generatorów audio
+assets/audio/**/*.tmp.wav

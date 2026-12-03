@@ -64,6 +64,7 @@ func _ready() -> void:
 	if GameState.last_outcome != null:
 		_set_message(GameState.outcome_text(), 12.0)
 	_build_hud()
+	Audio.play_music("march_base")
 	queue_redraw()
 
 
@@ -140,6 +141,7 @@ func _process(delta: float) -> void:
 		if _message_timer <= 0.0:
 			_message = ""
 	_update_hud()
+	_update_tension()
 	queue_redraw()
 
 
@@ -168,6 +170,9 @@ func _go_to_battle() -> void:
 	_switching = true
 	GameState.campaign = campaign
 	GameState.battle_enemy = campaign.pending_battle
+	Audio.play_ui("battle_start")
+	Audio.stop_ambient()
+	Audio.stop_music()
 	get_tree().change_scene_to_file("res://scenes/battle.tscn")
 
 
@@ -229,6 +234,21 @@ func _army_names() -> Array:
 func _set_message(text: String, seconds: float = MESSAGE_SECONDS) -> void:
 	_message = text
 	_message_timer = seconds
+
+
+## Warstwa napięcia muzyki. W kampanii nie ma zdrowia gracza, więc „sytuacja”
+## to odległość do najbliższego wroga i zapas czasu. Gdy wynik jest rozstrzygnięty,
+## napięcie gaśnie i zostaje werbel albo cisza.
+func _update_tension() -> void:
+	if campaign.over:
+		Audio.set_tension(0.0)
+		return
+	var nearest: float = 999.0
+	for enemy in campaign.visible_enemies():
+		var d: float = Vector2(enemy["pos"] - campaign.position).length()
+		nearest = minf(nearest, d)
+	# napięcie wchodzi, gdy widoczny wróg jest bliżej niż 8 pól
+	Audio.set_tension(clampf(1.0 - nearest / 8.0, 0.0, 1.0))
 
 
 # --- rysowanie mapy ----------------------------------------------------------
@@ -385,10 +405,16 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			var message: String = campaign.start_move(tile)
+			if message != "":
+				Audio.play_ui("error")
+			else:
+				Audio.play_ui("select")
+				Audio.play_ui("march")
 			_set_message(message if message != "" else "Marsz: %d pól." % campaign.path.size())
 			_waiting = false
 		elif event.button_index == MOUSE_BUTTON_RIGHT:
 			var scout_message: String = campaign.dispatch_scout(tile)
+			Audio.play_ui("error" if scout_message != "" else "click")
 			_set_message(scout_message if scout_message != "" else "Zwiadowca wysłany.")
 
 

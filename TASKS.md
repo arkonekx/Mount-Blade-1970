@@ -138,6 +138,18 @@ pozostaje nietknięta i nie jest częścią tego repozytorium.
       z `DAMAGE`, a nie zabija od razu; magazynki i zapas (`MAGAZINE`,
       `MAGAZINE_RESERVE`), przeładowanie z zapasu, broń bez naboi nie jest
       wybierana do strzału
+- [x] **Dźwięk** (etap 10): 38 plików w `assets/audio/`, generowanych
+      proceduralnie przez `tools/audio/` (`gen_weapons.py`, `gen_engines.py`,
+      `gen_ambient.py`, `gen_music.py`, wspólny `dsp.py`). Broń warstwowa
+      (tąpnięcie + proch + mechanika + ogon) i różna dla USA/ZSRR, silniki
+      (idle/jazda, gąsienice/koła, klakot, zmiana biegu, hamowanie), otoczenie
+      zależne od terenu i pory dnia, interfejs, marsz wojskowy w dwóch
+      warstwach (napięcie reaguje na wroga na mapie), zwycięstwo i porażka.
+      Loader `scripts/logic/audio.gd` jako autoload, własny parser WAV
+      (Godot nie importuje plików w trybie headless), kolejka zdarzeń
+      dźwiękowych w symulacji, głośność `M`/`+`/`−` w `user://ustawienia.cfg`.
+      Odsłuch: [`docs/dzwiek.html`](docs/dzwiek.html), opis:
+      [`docs/dzwiek.md`](docs/dzwiek.md). Test: `tests/test_audio.gd`.
 - [ ] modele siatkowe pojazdów (dziś kanciaste bryły)
 
 ### Etap 8 — modele pojazdów w 1024 bryłach (2026-10-19)
@@ -199,7 +211,7 @@ wypadają **M48A5** i **M577**.
 2. **Grafika (AI)** — teren, otoczenie, sprzęt, sylwetki pojazdów, ikony mapy
    i ikony HUD gotowe (etapy 7 i 9); zostają modele siatkowe pojazdów
    (dziś 1024 kanciastych brył na wóz).
-3. **Dźwięk** — do przeniesienia z wersji TypeScript (nie ma go w tym repo).
+3. ~~**Dźwięk**~~ — **zrobione w etapie 10** (patrz `## Zrobione`).
 4. **Eksport web** — potrzebne szablony eksportu Godota 4.7.2 (nie pobrane).
 5. **Balans** — wartości broni i ekonomii są startowe; wymagają partii testowych.
 6. **Przegląd wizualny** — widoki 2D i 3D sprawdzone tylko bez okna (`--headless`).
@@ -226,7 +238,7 @@ wypadają **M48A5** i **M577**.
 - Liczba testów wzrosła do siedmiu: `test_textures` pilnuje kompletu tekstur,
   a `test_views` składa obie sceny i sprawdza sylwetki jednostek (dokładne
   liczby brył, unikalne proporcje wozów, brak gąsienic w BTR-60PB) oraz HUD.
-  Stan po etapie 8: 9 jednostek, `{piechur 10, pojazd 1024}` brył,
+  Stan po etapie 9: 9 jednostek, `{piechur 10, pojazd 1024}` brył,
   2 781 brył z teksturą AI, 39 unikalnych materiałów (limit 64).
 - Analiza statyczna całego projektu (`@gdscript-analyzer/core` 0.6.1):
   **0 błędów, 0 ostrzeżeń** (pole `seed` w `campaign.gd` zmienione na

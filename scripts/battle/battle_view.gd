@@ -48,6 +48,9 @@ var ammo_label: Label
 var target_label: Label
 
 var unit_nodes: Array = []
+var _step_timer: float = 0.0
+var _engine_players: Array = []
+var _engine_state: String = ""
 var messages: Array = []
 var paused: bool = false
 var finished: bool = false
@@ -74,6 +77,8 @@ func _ready() -> void:
 	_build_world(terrain_kind, is_night)
 	_build_units()
 	_build_hud(terrain_name, is_night)
+	_start_engine_loops()
+	_sync_battle_audio(terrain_kind, is_night)
 	if DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_add_message("Bitwa pod %s (%s)." % ["terenie", terrain_name])
@@ -1741,6 +1746,7 @@ func _process(delta: float) -> void:
 			turn += 1.0
 		sim.player_input(delta, forward, turn)
 		sim.update(delta)
+		_handle_audio(delta)
 	_update_units()
 	_update_camera()
 	_update_hud()
@@ -1751,6 +1757,89 @@ func _process(delta: float) -> void:
 		finish_timer += delta
 		if finish_timer >= RESULT_DELAY:
 			_finish_and_return()
+
+
+## Podkłada tło dźwiękowe bitwy: pogoda i pora dnia mają pierwszeństwo,
+## a gdy ich nie ma — teren. `terrain_kind` to identyfikator z MapGen.
+func _sync_battle_audio(terrain_kind: String, is_night: bool) -> void:
+	if not Audio.has_audio("ambient/field.wav"):
+		return
+	if is_night:
+		Audio.play_ambient("night")
+	elif terrain_kind == "miasto":
+		Audio.play_ambient("urban")
+	elif terrain_kind == "las":
+		Audio.play_ambient("forest")
+	else:
+		Audio.play_ambient("field")
+
+
+## Dźwięk bitwy: zdarzenia z symulacji, kroki gracza i silnik pojazdu.
+## Wszystko płaskie (2D) — decyzja użytkownika; głośność zależy tylko od
+## odległości od gracza, nie od kierunku.
+func _handle_audio(delta: float) -> void:
+	for event in sim.consume_events():
+		match str(event.get("kind", "")):
+			"shot":
+				Audio.play_weapon(str(event["weapon"]), str(event["side"]))
+			"hit":
+				Audio.play_weapon_hit(bool(event.get("armored", false)))
+				if bool(event.get("killed", false)):
+					Audio.play_explosion(bool(event.get("big", false)))
+			"dry_fire":
+				Audio.play("weapons/dry_fire.wav", -2.0, 0.15)
+			"reload":
+				Audio.play("weapons/reload_heavy.wav" if bool(event.get("heavy", false))
+					else "weapons/reload_rifle.wav", -4.0, 0.2)
+			"explosion":
+				Audio.play_explosion(bool(event.get("big", true)))
+
+	# kroki: gdy gracz idzie pieszo (nie w pojeździe)
+	_step_timer -= delta
+	var inside: bool = sim.inside >= 0
+	var moving: bool = Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_S)
+	if not inside and moving and _step_timer <= 0.0:
+		Audio.play_steps(false)
+		_step_timer = 0.52
+	_update_engine(inside, moving)
+
+
+## Silnik pojazdu: dwie pętle (bieg jałowy i jazda) o tej samej długości,
+## więc przejście robi się samą głośnością — bez restartu i kliknięcia.
+func _update_engine(inside: bool, moving: bool) -> void:
+	var want := ""
+	if inside:
+		var unit: Dictionary = sim.units[sim.inside]
+		var cls: String = str(unit.get("cls", ""))
+		var tracked: bool = cls == "armor" or str(unit.get("def_id", "")) in ["bmp1", "t55", "t62", "t72", "mbt70", "obj775", "m551", "mtlb"]
+		want = ("tracked" if tracked else "wheeled") + ("/move" if moving else "/idle")
+	if want == _engine_state:
+		return
+	_engine_state = want
+	if _engine_players.is_empty():
+		return
+	var target_a: float = -60.0
+	var target_b: float = -60.0
+	if want.ends_with("/idle"):
+		target_a = -14.0
+	elif want.ends_with("/move"):
+		target_b = -10.0
+	_engine_players[0].volume_db = target_a
+	_engine_players[1].volume_db = target_b
+
+
+## Uruchamia pętle silnika (raz, przy starcie sceny).
+func _start_engine_loops() -> void:
+	_engine_players = []
+	for key in ["idle_tracked", "move_tracked"]:
+		var player := AudioStreamPlayer.new()
+		player.stream = Audio.stream("engines/%s.wav" % key)
+		player.volume_db = -60.0
+		player.bus = "Master"
+		add_child(player)
+		if player.stream != null:
+			player.play()
+		_engine_players.append(player)
 
 
 func _update_units() -> void:
