@@ -196,8 +196,9 @@ wypadają **M48A5** i **M577**.
 1. **Do potwierdzenia przez użytkownika**
    - Dowódca to osobny piechur, nie gracz — tak jest zaimplementowane.
    - Śmierć gracza kończy bitwę porażką, nawet gdy sojusznicy żyją — tak jest zaimplementowane.
-2. **Grafika (AI)** — teren, otoczenie, sprzęt, sylwetki pojazdów i ikony mapy
-   gotowe (etap 7); zostają modele siatkowe pojazdów i ikony samego HUD.
+2. **Grafika (AI)** — teren, otoczenie, sprzęt, sylwetki pojazdów, ikony mapy
+   i ikony HUD gotowe (etapy 7 i 9); zostają modele siatkowe pojazdów
+   (dziś 1024 kanciastych brył na wóz).
 3. **Dźwięk** — do przeniesienia z wersji TypeScript (nie ma go w tym repo).
 4. **Eksport web** — potrzebne szablony eksportu Godota 4.7.2 (nie pobrane).
 5. **Balans** — wartości broni i ekonomii są startowe; wymagają partii testowych.
