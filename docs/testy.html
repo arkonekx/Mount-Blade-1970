@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testy — Zimna Wojna 1975</title>
+<style>
+:root { color-scheme: dark; }
+body { margin:0; background:#14171c; color:#e6e9ee;
+       font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+main { max-width:880px; margin:0 auto; padding:36px 22px 70px; }
+h1 { font-size:27px; margin:0 0 6px; letter-spacing:-0.3px; }
+.sub { color:#9aa3af; margin:0 0 26px; font-size:13.5px; }
+.pass { color:#5fd08a; } .fail { color:#ef6b6b; }
+.badge { display:inline-block; padding:3px 11px; border-radius:12px; font-size:12.5px;
+         font-weight:600; letter-spacing:.02em; }
+.badge.ok { background:#1d3a2a; color:#7ee0a5; }
+.badge.bad { background:#3d2024; color:#ff9a9a; }
+.row { display:grid; grid-template-columns:26px 1fr auto; gap:12px; align-items:start;
+       padding:11px 0; border-bottom:1px solid #1e2229; }
+.row:last-of-type { border-bottom:none; }
+.mark { font-size:15px; line-height:1.4; }
+.name { font-weight:500; }
+.desc { color:#7f8895; font-size:12.5px; margin-top:1px; }
+.time { color:#626b78; font-size:12px; font-variant-numeric:tabular-nums; padding-top:2px; }
+pre { background:#1a1e24; border:1px solid #262b33; border-radius:7px; padding:14px;
+      overflow-x:auto; font-size:12px; line-height:1.45; color:#aab3c0;
+      white-space:pre-wrap; word-break:break-word; }
+h2 { font-size:16px; margin:30px 0 8px; color:#c8ced8;
+     border-bottom:1px solid #262b33; padding-bottom:7px; }
+code { background:#22272f; padding:2px 6px; border-radius:4px; font-size:12.5px; }
+footer { margin-top:40px; color:#626b78; font-size:12.5px;
+         border-top:1px solid #262b33; padding-top:16px; }
+</style></head>
+<body><main>
+<h1>Testy — Zimna Wojna 1975</h1>
+<p class="sub">10 z 10 kroków przeszło · uruchomione 2026-12-03 12:34 · Godot 4.7.2</p>
+<p><span class="badge ok">WSZYSTKIE PRZECHODZĄ</span></p>
+<div class="row"><div class="mark"><span class="pass">✓</span></div><div><div class="name">Mapa</div><div class="desc">Generator mapy, mgła wojny, determinizm z ziarna.</div></div><div class="time">OK</div></div><div class="row"><div class="mark"><span class="pass">✓</span></div><div><div class="name">Kampania</div><div class="desc">Ekonomia, ruch, zwiadowcy, promy, decyzje wroga.</div></div><div class="time">OK</div></div><div class="row"><div class="mark"><span class="pass">✓</span></div><div><div class="name">Bitwa</div><div class="desc">Broń, zdrowie, pancerz, amunicja, dowódca, zakończenie.</div></div><div class="time">OK</div></div><div class="row"><div class="mark"><span class="pass">✓</span></div><div><div class="name">Zapis</div><div class="desc">Wczytanie i odtworzenie stanu kampanii.</div></div><div class="time">OK</div></div><div class="row"><div class="mark"><span class="pass">✓</span></div><div><div class="name">Pełna rozgrywka</div><div class="desc">Cała kampania od startu do rozstrzygnięcia.</div></div><div class="time">OK</div></div><div class="row"><div class="mark"><span class="pass">✓</span></div><div><div class="name">Tekstury</div><div class="desc">Komplet tekstur AI: teren, otoczenie, ikony.</div></div><div class="time">OK</div></div><div class="row"><div class="mark"><span class="pass">✓</span></div><div><div class="name">Dźwięk</div><div class="desc">Pliki dźwiękowe, parser WAV, zdarzenia symulacji.</div></div><div class="time">OK</div></div><div class="row"><div class="mark"><span class="pass">✓</span></div><div><div class="name">Widoki</div><div class="desc">Obie sceny, sylwetki pojazdów, HUD bitwy.</div></div><div class="time">OK</div></div><div class="row"><div class="mark"><span class="pass">✓</span></div><div><div class="name">Scena kampanii</div><div class="desc">Mapa 2D startuje bez błędów skryptów.</div></div><div class="time">OK</div></div><div class="row"><div class="mark"><span class="pass">✓</span></div><div><div class="name">Scena bitwy</div><div class="desc">Widok 3D startuje bez błędów skryptów.</div></div><div class="time">OK</div></div>
+<h2>Mapa</h2><pre>== test_map ==
+RESULT: PASS</pre><h2>Kampania</h2><pre>== test_campaign ==
+RESULT: PASS</pre><h2>Bitwa</h2><pre>== test_battle ==
+RESULT: PASS</pre><h2>Zapis</h2><pre>== test_save ==
+RESULT: PASS</pre><h2>Pełna rozgrywka</h2><pre>== test_playthrough ==
+RESULT: PASS</pre><h2>Tekstury</h2><pre>== test_textures ==
+RESULT: PASS</pre><h2>Dźwięk</h2><pre>== test_audio ==
+RESULT: PASS</pre><h2>Widoki</h2><pre>== test_views ==
+  jednostek: 9, sylwetki: { &quot;infantry&quot;: 10, &quot;armor&quot;: 1024, &quot;mech&quot;: 1024 }, brył z teksturą: 2781, unikalnych materiałów: 39
+  us_arm_m60a1   brył 1024 · dł. 9.9 m · wys. 3.0 m · kół i ogniw 675
+  us_arm_m551    brył 1024 · dł. 8.2 m · wys. 2.5 m · kół i ogniw 758
+  us_proto_mbt70 brył 1024 · dł. 10.8 m · wys. 3.1 m · kół i ogniw 686
+  su_arm_t62     brył 1024 · dł. 9.0 m · wys. 2.5 m · kół i ogniw 742
+  su_arm_t72     brył 1024 · dł. 9.7 m · wys. 2.3 m · kół i ogniw 711
+  su_proto_775   brył 1024 · dł. 9.5 m · wys. 1.9 m · kół i ogniw 727
+  us_mech_m113   brył 1024 · dł. 6.0 m · wys. 1.8 m · kół i ogniw 790
+  su_mech_btr60  brył 1024 · dł. 8.4 m · wys. 2.2 m · kół i ogniw 0
+  su_mech_bmp1   brył 1024 · dł. 7.2 m · wys. 2.0 m · kół i ogniw 741
+  su_mech_mtlb   brył 1024 · dł. 6.9 m · wys. 1.5 m · kół i ogniw 767
+RESULT: PASS</pre><h2>Scena bitwy</h2><pre>RESULT: PASS</pre>
+<footer>Wygenerowano przez <code>python3 tools/make_test_report.py</code>.
+Uruchom ponownie po zmianach w kodzie.</footer>
+</main></body></html>

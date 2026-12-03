@@ -150,6 +150,21 @@ pozostaje nietknięta i nie jest częścią tego repozytorium.
       dźwiękowych w symulacji, głośność `M`/`+`/`−` w `user://ustawienia.cfg`.
       Odsłuch: [`docs/dzwiek/index.html`](docs/dzwiek/index.html), opis:
       [`docs/dzwiek.md`](docs/dzwiek.md). Test: `tests/test_audio.gd`.
+- [x] **Balans + raport testów** (etap 11): symulator setek bitew
+      (`tools/godot/balance_sim.gd`) z botem zastępującym gracza; pomiary
+      ujawniły, że bitwy stają w miejscu — **2% zwycięstw, 44% remisów**.
+      Naprawione: pole 1000→700 m, piechota 3→4 m/s, pancerz rozdzielony na
+      ręczny/ppanc (czołg pada od 4 strzałów ppanc zamiast 24 z armaty),
+      `SPLASH_FACTOR` (armata nie zabija piechoty jednym strzałem),
+      wóz bojowy 320→150 HP, czołg 520→400 HP, większy zapas amunicji piechoty.
+      Po zmianach: **67% zwycięstw, 8% remisów, 150 s** średnio na polu.
+      Raport: [`docs/balans.md`](docs/balans.md).
+      Dodatkowo: [`docs/testy.html`](docs/testy.html) — wyniki testów
+      w przeglądarce (`tools/make_test_report.py`).
+- [x] **Dźwięk w bitwie** (etap 11): warstwa napięcia zależna od zdrowia
+      gracza (poniżej 60% narasta, poniżej 25% pełna), fanfara zwycięstwa
+      i ciemny motyw porażki przy zakończeniu, zmiana biegu co ~7 s jazdy,
+      hamowanie po zatrzymaniu pojazdu.
 - [ ] modele siatkowe pojazdów (dziś kanciaste bryły)
 
 ### Etap 8 — modele pojazdów w 1024 bryłach (2026-10-19)
@@ -213,7 +228,8 @@ wypadają **M48A5** i **M577**.
    (dziś 1024 kanciastych brył na wóz).
 3. ~~**Dźwięk**~~ — **zrobione w etapie 10** (patrz `## Zrobione`).
 4. **Eksport web** — potrzebne szablony eksportu Godota 4.7.2 (nie pobrane).
-5. **Balans** — wartości broni i ekonomii są startowe; wymagają partii testowych.
+5. ~~**Balans**~~ — **zrobione w etapie 11** (symulator w `tools/godot/balance_sim.gd`,
+   wyniki w `docs/balans.md`); zostaje strojenie na żywo po rozegraniu partii.
 6. **Przegląd wizualny** — widoki 2D i 3D sprawdzone tylko bez okna (`--headless`).
 7. **Binarka Godota** — spakowana (35 MB) leży **w repo**:
    `tools/godot/bin/Godot_v4.7.2-stable_linux.x86_64.gz`; po rozpakowaniu 136 MB,

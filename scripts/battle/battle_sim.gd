@@ -8,14 +8,18 @@ const RNG = preload("res://scripts/logic/rng.gd")
 const UnitsData = preload("res://scripts/logic/units_data.gd")
 
 # --- pole bitwy ---
-const FIELD_W := 1000.0
+## Pole bitwy: 700 × 400 m. Wcześniej 1000 m — przy graczu na x=60 i wrogu
+## na x=900 pierwsze 100 s schodziło na samo dojście (840 m, karabin ma 300 m),
+## więc bitwy „stały” i kończyły się remisem. 700 m daje ~500 m dystansu
+## startowego: jeszcze jest miejsce na manewr, ale walka zaczyna się w ~60 s.
+const FIELD_W := 700.0
 const FIELD_H := 400.0
 const MAX_TIME := 600.0
 const PLAYER_START := Vector2(60.0, 200.0)
 const FRIENDLY_X_MIN := 40.0
 const FRIENDLY_X_MAX := 110.0
-const ENEMY_X_MIN := 900.0
-const ENEMY_X_MAX := 970.0
+const ENEMY_X_MIN := 600.0
+const ENEMY_X_MAX := 670.0
 const SPREAD_MIN := 40.0
 const SPREAD_MAX := 360.0
 
@@ -35,7 +39,7 @@ const REACTION_TIME := 0.3
 const PLAYER_SPEED := 3.0
 const PLAYER_TURN_SPEED := 2.2
 const VEHICLE_TURN_SPEED := 1.2
-const SPEED_INFANTRY := 3.0
+const SPEED_INFANTRY := 4.0
 const SPEED_MECH := 7.0
 const SPEED_ARMOR := 6.0
 const FOREST_SPEED_FACTOR := 0.7
@@ -49,20 +53,40 @@ const VEHICLE_EYE := 2.4
 ## Punkty zdrowia według klasy. Pojazdy mają dużo HP, ale trafienie z broni
 ## ppanc zabiera im procent, a nie całość — pancerz tłumi słabsze ciosy.
 const HP_INFANTRY := 100.0
-const HP_MECH := 320.0
-const HP_ARMOR := 520.0
+const HP_MECH := 150.0   # wóz bojowy: 2 strzały armaty/ppanc
+const HP_ARMOR := 400.0  # czołg: 4 strzały ppanc, 4 armaty
 
-## Pancerz: udział obrażeń, jaki tłumi (0 = brak, 0.85 = przechodzi 15%).
+## Pancerz ma DWIE wartości, bo karabin i rakieta to nie to samo.
+## `ARMOR_*` tłumi broń ręczną (karabin, km) — czołg jest dla niej praktycznie
+## nieprzenikalny, wóz bojowy ledwie draśnięty.
+## `ARMOR_*_AT` tłumi broń ppanc (wyrzutnia, armata) — tam pancerz tylko
+## zmniejsza obrażenia, ale nie blokuje.
+##
+## Wartości dobrane pomiarami (`tools/godot/balance_sim.gd`), nie na oko:
+## czołg pada od 4 strzałów ppanc/armaty, wóz od 2, a karabin potrzebuje
+## setek strzałów i realnie nic nie wskóra.
 const ARMOR_INFANTRY := 0.0
-const ARMOR_MECH := 0.55
-const ARMOR_ARMOR := 0.85
+const ARMOR_MECH := 0.80
+const ARMOR_ARMOR := 0.94
+const ARMOR_MECH_AT := 0.20
+const ARMOR_ARMOR_AT := 0.30
 
 ## Ile obrażeń zabiera trafienie bronią, zanim zadziała pancerz.
 const DAMAGE: Dictionary = {
 	"rifle": 22.0,
 	"hmg": 18.0,
-	"at": 120.0,
-	"gun": 150.0,
+	"at": 170.0,   # ppanc: 4 strzały na czołg, 1 na piechura
+	"gun": 160.0,  # armata: 5 strzałów na czołg
+}
+
+## Armata i ppanc trafiają piechotę tylko częściowo — wybuch obok, nie w człowiek.
+## Bez tego czołg kasowałby piechotę jednym strzałem z 900 m i piechota nie
+## miałaby żadnego sensu na polu walki.
+const SPLASH_FACTOR: Dictionary = {
+	"rifle": 1.0,
+	"hmg": 1.0,
+	"at": 0.22,
+	"gun": 0.22,
 }
 
 ## Magazynki: ile strzałów w jednym i ile zapasowych (nie licząc załadowanego).
@@ -72,10 +96,14 @@ const MAGAZINE: Dictionary = {
 	"at": 4,
 	"gun": 12,
 }
+## Zapas liczony w magazynkach. Piechota nosi dużo (6 magazynków do karabinu),
+## bo bitwy piechoty trwają długo, a bez naboi stają w miejscu i kończą remisem.
+## Pomiar: przy 6 magazynkach „mała” armia schodziła do 13% amunicji i 24% bitw
+## kończyło się remisem; przy 10 magazynkach amunicja przestaje być wąskim gardłem.
 const MAGAZINE_RESERVE: Dictionary = {
-	"rifle": 6,
-	"hmg": 4,
-	"at": 3,
+	"rifle": 10,
+	"hmg": 6,
+	"at": 4,
 	"gun": 4,
 }
 
@@ -245,11 +273,21 @@ func _max_hp(cls: String) -> float:
 	return HP_INFANTRY
 
 
+## Pancerz przeciw broni ręcznej.
 func _armor_of(cls: String) -> float:
 	if cls == UnitsData.CLS_ARMOR:
 		return ARMOR_ARMOR
 	if cls == UnitsData.CLS_MECH:
 		return ARMOR_MECH
+	return ARMOR_INFANTRY
+
+
+## Pancerz przeciw broni ppanc (wyrzutnie, armata).
+func _armor_at_of(cls: String) -> float:
+	if cls == UnitsData.CLS_ARMOR:
+		return ARMOR_ARMOR_AT
+	if cls == UnitsData.CLS_MECH:
+		return ARMOR_MECH_AT
 	return ARMOR_INFANTRY
 
 
@@ -289,6 +327,7 @@ func _make_unit(ref: Dictionary, is_friend: bool, x: float, z: float, is_player:
 		"hp": _max_hp(cls),
 		"hp_max": _max_hp(cls),
 		"armor": _armor_of(cls),
+		"armor_at": _armor_at_of(cls),
 		"mag": _new_magazine(str(ref.get("def_id", ""))),
 	}
 
@@ -619,9 +658,15 @@ func _consume_round(unit: Dictionary, weapon_id: String) -> bool:
 
 
 ## Obrażenia trafienia: baza broni minus pancerz celu, co najmniej 10% bazy.
+## Piechota dostaje tylko część obrażeń od broni wybuchowych (`SPLASH_FACTOR`).
 func _damage_of(weapon: Dictionary, target: Dictionary) -> float:
-	var base: float = float(DAMAGE.get(str(weapon["id"]), 20.0))
+	var weapon_id: String = str(weapon["id"])
+	var base: float = float(DAMAGE.get(weapon_id, 20.0))
 	var armor: float = float(target.get("armor", 0.0))
+	if str(weapon.get("anti", "")) == "armor":
+		armor = float(target.get("armor_at", armor))
+	if str(target.get("cls", "")) == UnitsData.CLS_INFANTRY:
+		base *= float(SPLASH_FACTOR.get(weapon_id, 1.0))
 	return maxf(base * 0.1, base * (1.0 - armor))
 
 

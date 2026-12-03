@@ -225,6 +225,25 @@ oraz strona z odtwarzaczami
 * **Sterowanie głośnością** — `M` wycisza, `+`/`−` zmieniają poziom,
   wartość pamięta się w `user://ustawienia.cfg`.
 
+## Balans
+
+Wartości broni, pancerza i zdrowia nie są już zgadywane — mierzy je symulator
+setek bitew (`tools/godot/balance_sim.gd`), a wyniki leżą
+w [`docs/balans.md`](docs/balans.md).
+
+Etap 11 zaczął się od pomiaru, który pokazał **2% zwycięstw i 44% remisów**.
+Okazało się, że to nie był balans broni, tylko trzy rzeczy naraz:
+
+* pole bitwy miało 1000 m (gracz na x=60, wróg na x=900, karabin 300 m) —
+  skrócone do **700 m**;
+* pancerz czołgu 0.85 tłumił także broń ppanc, więc potrzebne było
+  **24 strzały z armaty** — rozdzielony na ręczny (0.94) i ppanc (0.30),
+  czołg pada od **4 strzałów**;
+* armata kosiła piechotę jednym strzałem — dodany `SPLASH_FACTOR` 0.22,
+  czyli wybuch obok rani, nie zabija.
+
+Po zmianach: **67% zwycięstw, 8% remisów, średnio 150 s** na otwartym polu.
+
 ## Testy
 
 ```bash
@@ -236,6 +255,10 @@ Skrypt uruchamia osiem testów (`tests/test_map.gd`, `tests/test_campaign.gd`,
 `tests/test_battle.gd`, `tests/test_save.gd`, `tests/test_playthrough.gd`,
 `tests/test_textures.gd`, `tests/test_audio.gd`, `tests/test_views.gd`)
 i obie sceny, a na końcu wypisuje `RESULT: PASS` albo `RESULT: FAIL`.
+
+**Wyniki w przeglądarce:** `python3 tools/make_test_report.py` uruchamia testy
+i zapisuje [`docs/testy.html`](docs/testy.html) — stronę z listą kroków,
+zielonymi ptaszkami i szczegółami. Otwiera się z GitHuba bez terminala.
 
 * `test_map` — determinizm generatora i zgodność z `tests/ref_map.json`.
 * `test_campaign` — ekonomia, marsz, zwiad, przeprawy, rozliczenie bitwy, zwycięstwo.

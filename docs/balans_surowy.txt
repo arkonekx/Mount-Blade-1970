@@ -1,0 +1,19 @@
+Godot Engine v4.7.2.stable.custom_build - https://godotengine.org
+
+ERROR: Could not load global script cache.
+   at: get_global_class_list (core/config/project_settings.cpp:1458)
+== symulacja balansu: 30 bitew na wariant ==
+  mała      plains  skill 2  W25 P5 R0  czas 147s  strzały 6561
+  mała      plains  skill 3  W21 P9 R0  czas 146s  strzały 6350
+  mała      plains  skill 4  W22 P8 R0  czas 150s  strzały 6609
+  mała      las     skill 2  W19 P2 R9  czas 349s  strzały 7605
+  mała      las     skill 3  W18 P3 R9  czas 344s  strzały 7236
+  mała      las     skill 4  W17 P7 R6  czas 313s  strzały 7891
+  mała      miasto  skill 2  W25 P5 R0  czas 150s  strzały 6960
+  mała      miasto  skill 3  W24 P6 R0  czas 161s  strzały 7230
+  mała      miasto  skill 4  W21 P9 R0  czas 162s  strzały 7527
+  średnia   plains  skill 2  W21 P9 R0  czas 156s  strzały 10952
+  średnia   plains  skill 3  W21 P9 R0  czas 144s  strzały 10040
+  średnia   plains  skill 4  W19 P11 R0  czas 157s  strzały 10191
+  średnia   las     skill 2  W16 P8 R6  czas 324s  strzały 13746
+  średnia   las     skill 3  W14 P13 R3  czas 294s  strzały 13776

@@ -86,7 +86,11 @@ func _test_layout() -> void:
 		if bool(unit["side"]) and not bool(unit["is_player"]):
 			_check(float(unit["x"]) >= 40.0 and float(unit["x"]) <= 110.0, "Nasi powinni startować na zachodzie")
 		if not bool(unit["side"]):
-			_check(float(unit["x"]) >= 900.0 and float(unit["x"]) <= 970.0, "Wróg powinien startować na wschodzie")
+			# Granice brane z symulacji, nie wpisane na sztywno — po skróceniu
+			# pola z 1000 m do 700 m wróg startuje na 600-670 m.
+			_check(float(unit["x"]) >= BattleSim.ENEMY_X_MIN - 1.0
+				and float(unit["x"]) <= BattleSim.ENEMY_X_MAX + 1.0,
+				"Wróg powinien startować na wschodzie")
 	_check(sim.obstacles.size() == 5, "Na równinie powinno być 5 przeszkód (jest %d)" % sim.obstacles.size())
 	_check(_new_sim({}, "las").obstacles.size() == 35, "W lesie powinno być 35 drzew")
 	_check(_new_sim({}, "wzgórza").obstacles.size() == 10, "Na wzgórzach powinno być 10 przeszkód")

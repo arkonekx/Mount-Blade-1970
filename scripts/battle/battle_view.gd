@@ -51,6 +51,8 @@ var unit_nodes: Array = []
 var _step_timer: float = 0.0
 var _engine_players: Array = []
 var _engine_state: String = ""
+var _was_moving: bool = false
+var _gear_timer: float = 0.0
 var messages: Array = []
 var paused: bool = false
 var finished: bool = false
@@ -1747,6 +1749,7 @@ func _process(delta: float) -> void:
 		sim.player_input(delta, forward, turn)
 		sim.update(delta)
 		_handle_audio(delta)
+		_update_battle_music()
 	_update_units()
 	_update_camera()
 	_update_hud()
@@ -1757,6 +1760,18 @@ func _process(delta: float) -> void:
 		finish_timer += delta
 		if finish_timer >= RESULT_DELAY:
 			_finish_and_return()
+
+
+## Muzyka bitwy: warstwa napięcia zależna od zdrowia gracza.
+## Użytkownik wybrał „warstwy + reakcja na zdrowie" — w bitwie muzyka jest
+## tylko wtedy, gdy robi się gorąco, więc spokojne starcie zostaje ciche.
+func _update_battle_music() -> void:
+	if sim == null or finished:
+		return
+	var hp: float = sim.player_health_ratio()
+	# poniżej 60% zdrowia napięcie narasta, poniżej 25% jest pełne
+	var level: float = clampf((0.60 - hp) / 0.35, 0.0, 1.0)
+	Audio.set_tension(level)
 
 
 ## Podkłada tło dźwiękowe bitwy: pogoda i pora dnia mają pierwszeństwo,
@@ -1813,6 +1828,18 @@ func _update_engine(inside: bool, moving: bool) -> void:
 		var cls: String = str(unit.get("cls", ""))
 		var tracked: bool = cls == "armor" or str(unit.get("def_id", "")) in ["bmp1", "t55", "t62", "t72", "mbt70", "obj775", "m551", "mtlb"]
 		want = ("tracked" if tracked else "wheeled") + ("/move" if moving else "/idle")
+	# Hamowanie: gracz jechał i przestał — szum okładzin.
+	if _was_moving and not moving and inside:
+		Audio.play("engines/brake.wav", -10.0, 0.8)
+	# Zmiana biegu: co ~7 s jazdy pojazdu, jakby wrzucał wyższy bieg.
+	if inside and moving:
+		_gear_timer += 0.1
+		if _gear_timer >= 7.0:
+			_gear_timer = 0.0
+			Audio.play("engines/gear_shift.wav", -12.0, 1.0)
+	else:
+		_gear_timer = 0.0
+	_was_moving = moving and inside
 	if want == _engine_state:
 		return
 	_engine_state = want
@@ -1978,9 +2005,19 @@ func _finish_and_return() -> void:
 	finished = true
 	if DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	# Głos wyniku: zwycięstwo ma fanfarę, porażka i odwrót — ciemny motyw.
+	match sim.result:
+		"win":
+			Audio.play_ui("victory")
+		"loss", "stalemate":
+			Audio.play_ui("defeat")
+		_:
+			Audio.play_ui("defeat")
 	var outcome: Dictionary = sim.outcome()
 	if GameState.campaign != null and GameState.battle_enemy != null:
 		GameState.campaign.apply_battle_outcome(GameState.battle_enemy, outcome)
 	GameState.last_outcome = outcome
 	GameState.battle_enemy = null
+	Audio.set_tension(0.0)
+	Audio.stop_ambient()
 	get_tree().change_scene_to_file("res://scenes/campaign.tscn")
